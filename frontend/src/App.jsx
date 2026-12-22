@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 
-const API_URL = 'http://localhost:8080/api/auth';
+const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+const normalizedApiBaseUrl = configuredApiBaseUrl.replace(/\/$/, '');
+const API_URL = normalizedApiBaseUrl.endsWith('/api')
+  ? `${normalizedApiBaseUrl}/auth`
+  : `${normalizedApiBaseUrl}/api/auth`;
 const USERNAME_KEY = 'authDemoUsername';
 
 function getRoute() {
