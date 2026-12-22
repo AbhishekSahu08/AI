@@ -21,8 +21,8 @@ services:
       context: ./backend
     restart: unless-stopped
     environment:
-      DB_HOST: mysql
-      DB_PORT: 3306
+      DB_HOST: postgres
+      DB_PORT: 5432
       DB_NAME: ${DB_NAME:-auth_demo}
       DB_USERNAME: ${DB_USERNAME:-auth_user}
       DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
