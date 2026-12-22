@@ -10,6 +10,20 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: auth_demo
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -20,8 +34,27 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Wait for MySQL to be ready
+        run: |
+          for i in {1..20}; do
+            mysqladmin ping -h127.0.0.1 -uroot -proot --silent && break
+            echo "Waiting for MySQL..."
+            sleep 3
+          done
+
+      - name: Load schema
+        run: mysql -h127.0.0.1 -uroot -proot auth_demo < schema.sql
+
       - name: Build with Maven
-        run: mvn -B clean package --file backend/pom.xml
+        run: >
+          mvn -B clean package --file backend/pom.xml
+          -Dspring.datasource.url=jdbc:mysql://127.0.0.1:3306/auth_demo
+          -Dspring.datasource.username=root
+          -Dspring.datasource.password=root
 
       - name: Run tests
-        run: mvn -B test --file backend/pom.xml
+        run: >
+          mvn -B test --file backend/pom.xml
+          -Dspring.datasource.url=jdbc:mysql://127.0.0.1:3306/auth_demo
+          -Dspring.datasource.username=root
+          -Dspring.datasource.password=root
