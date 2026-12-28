@@ -1,54 +1,64 @@
-# React + Spring Boot + MySQL Authentication Demo
+# Auth Demo
 
-## 1. Create the database
+React + Spring Boot authentication demo with a browser-only sales analytics dashboard.
 
-Open MySQL Workbench and run [`schema.sql`](./schema.sql).
+## Stack
 
-## 2. Configure and run the backend
+- Backend: Java 25, Spring Boot 4.1.1, Spring MVC, Spring Data JPA, BCrypt, PostgreSQL JDBC driver.
+- Frontend: React 18.3.1, Vite 5.4.10, React Router 7.18.8, Recharts 3.11.3, Papa Parse 5.7.2.
+- Containers: PostgreSQL 17 Alpine, Maven/Eclipse Temurin 25 Alpine, Node 22 Alpine, Nginx 1.27 Alpine.
 
-Use [`.env.example`](./.env.example) as the list of environment variables to export when needed. The backend also has local-development defaults in [`application.properties`](./backend/src/main/resources/application.properties), so `mvn spring-boot:run` still works with the existing local MySQL setup. Then run:
+## Quick start
+
+### Local
+
+1. Install Java 25, Maven, Node.js 22, npm, and PostgreSQL.
+2. Configure a PostgreSQL database for the backend. The current [application.properties](./backend/src/main/resources/application.properties) contains a hard-coded PostgreSQL connection and does not yet consume `DB_*` variables; do not commit credentials.
+3. Run the backend:
+
+   ```bash
+   cd backend
+   mvn spring-boot:run
+   ```
+
+4. Run the frontend in a second terminal:
+
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+
+Open `http://localhost:5173`.
+
+### Docker Compose
 
 ```bash
-cd backend
-mvn spring-boot:run
+docker compose up --build
 ```
 
-The API starts at `http://localhost:8080`.
+Open `http://localhost` or the configured `FRONTEND_PORT`. Compose currently uses PostgreSQL, but [schema.sql](./schema.sql) is MySQL syntax and the backend ignores Compose’s database environment variables. Resolve this before relying on Compose; see [troubleshooting](./docs/troubleshooting.md).
 
-Endpoints:
+## API
 
-- `POST /api/auth/register` with `{ "username": "alice", "password": "secret" }`
-- `POST /api/auth/login` with the same JSON shape
+- `GET /` — health response.
+- `POST /api/auth/register` — register `{ "username": "alice", "password": "secret" }`.
+- `POST /api/auth/login` — login with the same shape.
 
-The backend stores only BCrypt hashes. It does not include full Spring Security auto-configuration.
+The app returns JSON and BCrypt-hashes passwords, but does not issue JWTs or server sessions. The frontend stores the returned username in `sessionStorage`.
 
-## 3. Run the frontend
+## Documentation
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
+- [Requirements](./docs/requirements.md)
+- [Architecture](./docs/architecture.md)
+- [Development](./docs/development.md)
+- [API reference](./docs/api.md)
+- [Testing](./docs/testing.md)
+- [Operations and CI/CD](./docs/operations.md)
+- [Troubleshooting](./docs/troubleshooting.md)
+- [ADR: database and hosting](./docs/decisions/001-database-and-hosting.md)
+- [Free deployment notes](./FREE_DEPLOY.md)
 
-Open the Vite URL shown in the terminal, normally `http://localhost:5173`.
+## Repository notes
 
-This is a deliberately simple demo authentication flow: it validates credentials and returns JSON, but does not issue a session or JWT token.
-
-## Deployment / CD
-
-The CD workflow in [`.github/workflows/cd.yml`](./.github/workflows/cd.yml) runs on pushes to `main` and can also be started from the **Actions** tab with **Run workflow**. It builds and tests both applications, publishes `backend` and `frontend` images to GHCR, then deploys them to a Linux host running Docker Compose over SSH.
-
-Configure these GitHub **Repository secrets** before deploying:
-
-- `SERVER_HOST` — public hostname or IP of the Docker server.
-- `SERVER_USER` — SSH user.
-- `SERVER_SSH_KEY` — private SSH key for that user.
-- `SERVER_APP_DIR` — absolute directory on the server, such as `/opt/auth-demo`.
-- `DB_NAME` — `auth_demo` for the included [`schema.sql`](./schema.sql).
-- `DB_USERNAME` — MySQL application user, such as `auth_user`.
-- `DB_PASSWORD` — MySQL application password.
-- `MYSQL_ROOT_PASSWORD` — MySQL root password.
-- `GHCR_USERNAME` — GitHub username or machine-user name used by the server to pull private images.
-- `GHCR_TOKEN` — GitHub PAT with `read:packages` permission (omit only if the GHCR packages are public and remove the login step accordingly).
-
-The server must have Docker Engine and the Docker Compose plugin installed. The workflow copies [`docker-compose.yml`](./docker-compose.yml) and [`schema.sql`](./schema.sql) to `SERVER_APP_DIR`, creates the server `.env`, logs into GHCR, pulls the latest images, and runs `docker compose up -d`. The MySQL volume is persistent; `schema.sql` is automatically applied only when MySQL initializes a new volume.
+The repository has no backend/frontend test source files. CI/CD currently contains MySQL assumptions that conflict with the PostgreSQL backend. See [troubleshooting](./docs/troubleshooting.md) for exact remediation and do not copy secrets from local configuration into documentation.
