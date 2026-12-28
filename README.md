@@ -37,7 +37,7 @@ Open `http://localhost:5173`.
 docker compose up --build
 ```
 
-Open `http://localhost` or the configured `FRONTEND_PORT`. Compose currently uses PostgreSQL, but [schema.sql](./schema.sql) is MySQL syntax and the backend ignores Compose’s database environment variables. Resolve this before relying on Compose; see [troubleshooting](./docs/troubleshooting.md).
+Open `http://localhost` or the configured `FRONTEND_PORT`. Compose and [schema.sql](./schema.sql) use PostgreSQL. The backend still uses hard-coded PostgreSQL settings in [application.properties](./backend/src/main/resources/application.properties), so Compose database variables are not currently consumed.
 
 ## API
 
@@ -61,4 +61,4 @@ The app returns JSON and BCrypt-hashes passwords, but does not issue JWTs or ser
 
 ## Repository notes
 
-The repository has no backend/frontend test source files. CI/CD currently contains MySQL assumptions that conflict with the PostgreSQL backend. See [troubleshooting](./docs/troubleshooting.md) for exact remediation and do not copy secrets from local configuration into documentation.
+The repository has no backend/frontend test source files. CI uses PostgreSQL 17 and the PostgreSQL JDBC driver configuration. The backend still has hard-coded database settings; do not copy secrets from local configuration into documentation.

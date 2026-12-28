@@ -33,14 +33,14 @@
 docker compose up --build
 ```
 
-Open `http://localhost` (or the configured `FRONTEND_PORT`). Compose currently starts PostgreSQL 17, but the mounted [schema.sql](../schema.sql) is MySQL syntax and the backend properties do not consume Compose’s `DB_*` values. Resolve those mismatches first; see [troubleshooting](./troubleshooting.md).
+Open `http://localhost` (or the configured `FRONTEND_PORT`). Compose starts PostgreSQL 17 and mounts the PostgreSQL-compatible [schema.sql](../schema.sql). The backend properties still do not consume Compose’s `DB_*` values; see [troubleshooting](./troubleshooting.md).
 
 ## Structure
 
 ```text
 backend/                 Spring Boot Maven service
 frontend/                Vite React application and Nginx image
-schema.sql               Database initialization script (currently MySQL syntax)
+schema.sql               PostgreSQL database initialization script
 docker-compose.yml       Local/container deployment topology
 .github/workflows/       CI and CD workflows
 docs/                    Project documentation

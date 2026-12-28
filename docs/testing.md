@@ -18,7 +18,7 @@ npm ci
 npm run build
 ```
 
-No repository test source files were found for backend or frontend. The workflows do run Maven verification/tests and a Vite production build, but their database commands currently assume MySQL while the backend uses PostgreSQL.
+No repository test source files were found for backend or frontend. The workflows run Maven verification/tests against PostgreSQL and a Vite production build.
 
 ## Manual checklist
 

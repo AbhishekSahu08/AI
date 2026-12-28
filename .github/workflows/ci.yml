@@ -11,15 +11,16 @@ jobs:
     runs-on: ubuntu-latest
 
     services:
-      mysql:
-        image: mysql:8.0
+      postgres:
+        image: postgres:17
         env:
-          MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: auth_demo
+          POSTGRES_DB: auth_demo
+          POSTGRES_USER: auth_user
+          POSTGRES_PASSWORD: root
         ports:
-          - 3306:3306
+          - 5432:5432
         options: >-
-          --health-cmd="mysqladmin ping -h localhost -uroot -proot"
+          --health-cmd="pg_isready -h localhost -U auth_user -d auth_demo"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=10
@@ -34,27 +35,31 @@ jobs:
           java-version: '25'
           distribution: 'temurin'
 
-      - name: Wait for MySQL to be ready
+      - name: Wait for PostgreSQL to be ready
+        env:
+          PGPASSWORD: root
         run: |
           for i in {1..20}; do
-            mysqladmin ping -h127.0.0.1 -uroot -proot --silent && break
-            echo "Waiting for MySQL..."
+            pg_isready -h 127.0.0.1 -p 5432 -U auth_user -d auth_demo && break
+            echo "Waiting for PostgreSQL..."
             sleep 3
           done
 
       - name: Load schema
-        run: mysql -h127.0.0.1 -uroot -proot auth_demo < schema.sql
+        env:
+          PGPASSWORD: root
+        run: psql -h 127.0.0.1 -p 5432 -U auth_user -d auth_demo -f schema.sql
 
       - name: Build with Maven
         run: >
           mvn -B clean package --file backend/pom.xml
-          -Dspring.datasource.url=jdbc:mysql://127.0.0.1:3306/auth_demo
-          -Dspring.datasource.username=root
+          -Dspring.datasource.url=jdbc:postgresql://127.0.0.1:5432/auth_demo
+          -Dspring.datasource.username=auth_user
           -Dspring.datasource.password=root
 
       - name: Run tests
         run: >
           mvn -B test --file backend/pom.xml
-          -Dspring.datasource.url=jdbc:mysql://127.0.0.1:3306/auth_demo
-          -Dspring.datasource.username=root
+          -Dspring.datasource.url=jdbc:postgresql://127.0.0.1:5432/auth_demo
+          -Dspring.datasource.username=auth_user
           -Dspring.datasource.password=root
